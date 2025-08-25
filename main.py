@@ -14,6 +14,8 @@ local_country = data.get("country")
 temperature_unit = ("F" if local_country == "US" else "C")
 weather_emojis = {"Sunny":"☀️", "Clear":"🌕", "Partly cloudy":"⛅", "Cloudy":"☁️", "Overcast":"☁️", "Mist":"🌫️", "Patchy rain possible":"🌦️", "Rain":"🌧️", "Heavy rain":"🌧️", "Thunderstorm":"⛈️", "Snow":"❄️", "Fog":"🌫️", "Windy":"💨"}
 
+prev_city = None
+
 # Create a function for easy use and to avoid repeating code later on
 def TrackCity(city):
     weather_json = requests.get(f"{api}/{city}?format=j1").json()
@@ -33,22 +35,22 @@ def TrackCity(city):
 
 # Create a loop so that the user can check as many cities as he wants
 while True:
-    city = input("State the city that you'd like to check the weather to (\"local\" for your area, or \"exit\" to leave): ").strip().lower()
+    print("___________________________________")
+    if prev_city != None: print(f"| \"loop\" - Track {prev_city.capitalize()} in real-time")
+    print(f"| \"local\" - Track the weather of {local_city} (AKA your local area)")
+    print(f"| \"exit\" - Exit the program")
+    city = input("Please state a city to track or select one of the above: ").strip().lower()
     
-    if city == "exit": break
-    if city == "local": city = local_city
-
-    TrackCity(city)
-
-    next_action = input(f"Send \"loop\" to track {city} in real-time, \"next\" to track another city, and \"exit\" to exit the program: ").replace(" ", "").lower()
-
-    if next_action == "loop":
+    if city == "loop" and prev_city != None:
         while True:
             time.sleep(1)
-            TrackCity(city)
-    elif next_action == "next":
-        continue
-    elif next_action == "exit":
+            TrackCity(prev_city)
+    elif city == "local":
+        city = local_city
+        prev_city = local_city
+    elif city == "exit":
         break
     else:
-        print("W.I.P.")
+        prev_city = city
+
+    TrackCity(city)
